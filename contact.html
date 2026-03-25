@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contact Us</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f0f2f5;
+      color: #1a1a2e;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 520px;
+    }
+
+    h1 {
+      font-size: 1.8rem;
+      font-weight: 700;
+      margin-bottom: 0.4rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .subtitle {
+      color: #888;
+      font-size: 0.95rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 18px;
+      padding: 2rem;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+    }
+
+    .form-group {
+      margin-bottom: 1.1rem;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #444;
+      margin-bottom: 0.4rem;
+      letter-spacing: 0.02em;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    textarea {
+      width: 100%;
+      padding: 0.7rem 0.95rem;
+      border: 1.5px solid #e0e0e0;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      background: #fafafa;
+      color: #1a1a2e;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      resize: none;
+    }
+
+    input[type="text"]:focus,
+    input[type="email"]:focus,
+    textarea:focus {
+      border-color: #6c63ff;
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(108,99,255,0.1);
+    }
+
+    input.error, textarea.error {
+      border-color: #e74c3c;
+    }
+
+    textarea { height: 130px; }
+
+    .field-error {
+      font-size: 0.78rem;
+      color: #e74c3c;
+      margin-top: 0.3rem;
+      display: none;
+    }
+
+    .char-count {
+      font-size: 0.75rem;
+      color: #aaa;
+      text-align: right;
+      margin-top: 0.3rem;
+    }
+
+    .char-count.warn { color: #e67e22; }
+    .char-count.over { color: #e74c3c; }
+
+    .btn-submit {
+      width: 100%;
+      padding: 0.8rem;
+      background: #6c63ff;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 0.5rem;
+      transition: background 0.2s, transform 0.1s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    .btn-submit:hover:not(:disabled) { background: #574fd6; }
+    .btn-submit:active:not(:disabled) { transform: scale(0.98); }
+    .btn-submit:disabled { background: #b0acf7; cursor: not-allowed; }
+
+    /* Success state */
+    .success-banner {
+      display: none;
+      background: #eafaf1;
+      border: 1.5px solid #2ecc71;
+      border-radius: 12px;
+      padding: 1.2rem 1.4rem;
+      margin-bottom: 1.25rem;
+      text-align: center;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .success-banner .icon { font-size: 2rem; margin-bottom: 0.4rem; }
+    .success-banner p { color: #27ae60; font-weight: 600; font-size: 0.95rem; }
+    .success-banner small { color: #7dcea0; font-size: 0.82rem; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .divider {
+      height: 1px;
+      background: #f0f0f0;
+      margin: 1.4rem 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>✉️ Contact Us</h1>
+    <p class="subtitle">Fill out the form below and we'll get back to you.</p>
+
+    <div class="success-banner" id="success-banner">
+      <div class="icon">✅</div>
+      <p>Message sent successfully!</p>
+      <small>We'll get back to you as soon as possible.</small>
+    </div>
+
+    <div class="card">
+      <form id="contact-form" novalidate>
+
+        <div class="form-group">
+          <label for="name">Full Name</label>
+          <input type="text" id="name" placeholder="Jane Doe" autocomplete="name" />
+          <div class="field-error" id="name-error">Please enter your name.</div>
+        </div>
+
+        <div class="form-group">
+          <label for="email">Email Address</label>
+          <input type="email" id="email" placeholder="jane@example.com" autocomplete="email" />
+          <div class="field-error" id="email-error">Please enter a valid email address.</div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="form-group">
+          <label for="message">Message</label>
+          <textarea id="message" placeholder="Write your message here..."></textarea>
+          <div class="char-count" id="char-count">0 / 500</div>
+          <div class="field-error" id="message-error">Please enter a message (10–500 characters).</div>
+        </div>
+
+        <button type="submit" class="btn-submit" id="submit-btn">
+          <span>Send Message</span>
+          <span>→</span>
+        </button>
+
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const MAX_CHARS = 500;
+
+    const form    = document.getElementById('contact-form');
+    const nameEl  = document.getElementById('name');
+    const emailEl = document.getElementById('email');
+    const msgEl   = document.getElementById('message');
+    const charCount = document.getElementById('char-count');
+
+    // Live character counter
+    msgEl.addEventListener('input', () => {
+      const len = msgEl.value.length;
+      charCount.textContent = `${len} / ${MAX_CHARS}`;
+      charCount.className = 'char-count' + (len > MAX_CHARS ? ' over' : len > MAX_CHARS * 0.8 ? ' warn' : '');
+    });
+
+    // Clear error on input
+    [nameEl, emailEl, msgEl].forEach(el => {
+      el.addEventListener('input', () => clearError(el));
+    });
+
+    function showError(input, errorId) {
+      input.classList.add('error');
+      document.getElementById(errorId).style.display = 'block';
+    }
+
+    function clearError(input) {
+      input.classList.remove('error');
+      const errorEl = document.getElementById(input.id + '-error');
+      if (errorEl) errorEl.style.display = 'none';
+    }
+
+    function isValidEmail(val) {
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val);
+    }
+
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      let valid = true;
+
+      const name    = nameEl.value.trim();
+      const email   = emailEl.value.trim();
+      const message = msgEl.value.trim();
+
+      if (!name) { showError(nameEl, 'name-error'); valid = false; }
+      if (!isValidEmail(email)) { showError(emailEl, 'email-error'); valid = false; }
+      if (message.length < 10 || message.length > MAX_CHARS) { showError(msgEl, 'message-error'); valid = false; }
+
+      if (!valid) return;
+
+      // Simulate sending
+      const btn = document.getElementById('submit-btn');
+      btn.disabled = true;
+      btn.innerHTML = '<span>Sending…</span>';
+
+      setTimeout(() => {
+        form.reset();
+        charCount.textContent = '0 / 500';
+        charCount.className = 'char-count';
+        btn.disabled = false;
+        btn.innerHTML = '<span>Send Message</span><span>→</span>';
+
+        const banner = document.getElementById('success-banner');
+        banner.style.display = 'block';
+        setTimeout(() => banner.style.display = 'none', 4000);
+      }, 1000);
+    });
+  </script>
+</body>
+</html>
