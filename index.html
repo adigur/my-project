@@ -217,6 +217,37 @@
       margin-top: 0.4rem;
       display: none;
     }
+
+    /* Search bar */
+    .search-wrap {
+      position: relative;
+      margin-bottom: 1rem;
+    }
+
+    .search-wrap .search-icon {
+      position: absolute;
+      left: 0.9rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #aaa;
+      font-size: 0.95rem;
+      pointer-events: none;
+    }
+
+    #search-input {
+      width: 100%;
+      padding: 0.65rem 0.9rem 0.65rem 2.4rem;
+      border: 1.5px solid #e0e0e0;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      outline: none;
+      background: #fff;
+      transition: border-color 0.2s;
+    }
+
+    #search-input:focus { border-color: #6c63ff; }
+
+    .highlight { background: #ede9ff; border-radius: 3px; }
   </style>
 </head>
 <body>
@@ -237,6 +268,10 @@
       <div class="list-header">
         <h2>Saved Bookmarks</h2>
         <span class="count-badge" id="count-badge">0</span>
+      </div>
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="search-input" placeholder="Search bookmarks…" oninput="renderBookmarks()" />
       </div>
       <div id="bookmark-list"></div>
     </div>
@@ -261,14 +296,28 @@
       } catch { return null; }
     }
 
+    function highlight(text, query) {
+      if (!query) return escHtml(text);
+      const escaped = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      return escHtml(text).replace(
+        new RegExp(escaped.replace(/&amp;|&lt;|&gt;|&quot;/g, s => s), 'gi'),
+        m => `<mark class="highlight">${m}</mark>`
+      );
+    }
+
     function renderBookmarks() {
-      const bookmarks = loadBookmarks();
+      const all = loadBookmarks();
+      const query = (document.getElementById('search-input')?.value || '').trim().toLowerCase();
+      const bookmarks = query
+        ? all.filter(bm => bm.title.toLowerCase().includes(query))
+        : all;
+
       const list = document.getElementById('bookmark-list');
       const badge = document.getElementById('count-badge');
 
-      badge.textContent = bookmarks.length;
+      badge.textContent = all.length;
 
-      if (bookmarks.length === 0) {
+      if (all.length === 0) {
         list.innerHTML = `
           <div class="empty-state">
             <div class="icon">📭</div>
@@ -277,21 +326,31 @@
         return;
       }
 
+      if (bookmarks.length === 0) {
+        list.innerHTML = `
+          <div class="empty-state">
+            <div class="icon">🔍</div>
+            No bookmarks match "<strong>${escHtml(query)}</strong>"
+          </div>`;
+        return;
+      }
+
       list.innerHTML = bookmarks.map((bm, i) => {
+        const realIndex = all.indexOf(bm);
         const favicon = getFaviconUrl(bm.url);
         const faviconHtml = favicon
           ? `<img src="${favicon}" alt="" onerror="this.style.display='none'" />`
           : '';
         return `
-          <div class="bookmark-item" id="bm-${i}">
+          <div class="bookmark-item" id="bm-${realIndex}">
             <div class="favicon">${faviconHtml}</div>
             <div class="bookmark-info">
-              <div class="bookmark-title" title="${escHtml(bm.title)}">${escHtml(bm.title)}</div>
+              <div class="bookmark-title" title="${escHtml(bm.title)}">${highlight(bm.title, query)}</div>
               <div class="bookmark-url">
                 <a href="${escHtml(bm.url)}" target="_blank" rel="noopener noreferrer">${escHtml(bm.url)}</a>
               </div>
             </div>
-            <button class="btn-delete" onclick="deleteBookmark(${i})" title="Delete">&#x2715;</button>
+            <button class="btn-delete" onclick="deleteBookmark(${realIndex})" title="Delete">&#x2715;</button>
           </div>`;
       }).join('');
     }
